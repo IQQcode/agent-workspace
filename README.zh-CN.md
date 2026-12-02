@@ -63,13 +63,13 @@ workspace/
 └── skills/                   # 可复用能力
 ```
 
-![工作空间架构](assets/diagrams/architecture.svg)
+[![工作空间架构](assets/diagrams/architecture.svg)](assets/diagrams/architecture.svg)
 
 已有工作空间是一等公民：先读取现场约定，只补已确认的缺口。它不会「统一」你的布局、搬走你的 checkout，或另建一套平行结构。
 
 ## 工作流
 
-![工作流](assets/diagrams/workflow.svg)
+[![工作流](assets/diagrams/workflow.svg)](assets/diagrams/workflow.svg)
 
 六个步骤，每一步都有明确的完成条件：
 
@@ -104,7 +104,7 @@ sequenceDiagram
 ### 知识如何流动
 
 ```mermaid
-flowchart LR
+flowchart TB
     EXT[外部资料<br/>文档 · 工单 · 链接] --> SUM[简短摘要<br/>来源 + 获取方式]
     SUM --> K[docs/knowledge<br/>稳定事实]
     WORK[本次会话<br/>决策 · 失败 · 证据] --> A[docs/activity<br/>有日期记录]

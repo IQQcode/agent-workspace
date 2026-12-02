@@ -63,13 +63,13 @@ workspace/
 └── skills/                   # reusable capabilities
 ```
 
-![Workspace architecture](assets/diagrams/architecture.svg)
+[![Workspace architecture](assets/diagrams/architecture.svg)](assets/diagrams/architecture.svg)
 
 Existing workspaces are treated as first-class: the skill reads the conventions already in place and fills only confirmed gaps. It does not "normalize" your layout, move your checkouts, or recreate a parallel structure.
 
 ## The workflow
 
-![Workspace workflow](assets/diagrams/workflow.svg)
+[![Workspace workflow](assets/diagrams/workflow.svg)](assets/diagrams/workflow.svg)
 
 Six moves, each with an explicit completion condition:
 
@@ -104,7 +104,7 @@ sequenceDiagram
 ### How knowledge flows
 
 ```mermaid
-flowchart LR
+flowchart TB
     EXT[External sources<br/>docs · tickets · links] --> SUM[Short summary<br/>source + how to fetch]
     SUM --> K[docs/knowledge<br/>stable facts]
     WORK[This session<br/>decisions · failures · evidence] --> A[docs/activity<br/>dated record]
