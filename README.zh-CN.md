@@ -2,7 +2,7 @@
 
 **给 Coding Agent 一张地图，而不是一场记忆力考试。**
 
-[English](README.md) · [快速开始](#快速开始) · [它会建什么](#它会建什么) · [如何验证](#验证而不是感觉)
+[English](README.md) · [快速开始](#快速开始) · [它会建什么](#它会建什么) · [工作流](#工作流)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)
@@ -63,18 +63,13 @@ workspace/
 └── skills/                   # 可复用能力
 ```
 
+![工作空间架构](assets/diagrams/architecture.svg)
+
 已有工作空间是一等公民：先读取现场约定，只补已确认的缺口。它不会「统一」你的布局、搬走你的 checkout，或另建一套平行结构。
 
 ## 工作流
 
-```mermaid
-flowchart LR
-    A[读取现场] --> B[自建或增量补齐]
-    B --> C[组织知识与资产]
-    C --> D[接入必要仓库]
-    D --> E[验证：结构 → 运行 → 集成 → 冷上下文]
-    E --> F[带证据的交付]
-```
+![工作流](assets/diagrams/workflow.svg)
 
 六个步骤，每一步都有明确的完成条件：
 
@@ -84,6 +79,45 @@ flowchart LR
 4. **接入仓库** —— 只接入代表性行为链路上的仓库，保留原始 checkout。
 5. **验证** —— 先结构，再最短真实运行路径和端到端行为。
 6. **交付** —— 记录命令、结果、证据位置、阻塞项和下一步。
+
+### 一次会话怎么运行
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor 你
+    participant Agent
+    participant WS as 工作空间文件
+    participant Repo as 源码 checkout
+    你->>Agent: 一个真实行为 + 约束
+    Agent->>WS: 读取入口、路由、仓库索引
+    WS-->>Agent: 现有约定与缺口
+    Agent->>Repo: 查看 setup 与测试说明
+    Agent->>WS: 只写或修复有责任的文件
+    Agent->>WS: 运行只读结构检查
+    Agent->>Repo: 执行最短授权路径
+    Repo-->>Agent: 命令、退出码、日志
+    Agent->>WS: 记录 PASS / FAIL / UNRUN
+    Agent-->>你: 带证据的交付
+```
+
+### 知识如何流动
+
+```mermaid
+flowchart LR
+    EXT[外部资料<br/>文档 · 工单 · 链接] --> SUM[简短摘要<br/>来源 + 获取方式]
+    SUM --> K[docs/knowledge<br/>稳定事实]
+    WORK[本次会话<br/>决策 · 失败 · 证据] --> A[docs/activity<br/>有日期记录]
+    K --> ROUTE[docs/README.md<br/>找什么去哪里]
+    A --> ROUTE
+    K --> IDX[docs/INDEX.md<br/>资产登记]
+    A --> IDX
+    K --> LOG[docs/LOG.md<br/>只追加]
+    A --> LOG
+    ROUTE --> NEXT[下一次 Agent 会话]
+    IDX --> NEXT
+    LOG --> NEXT
+```
 
 ## 快速开始
 
@@ -151,103 +185,6 @@ python3 .../check_workspace.py /path/to/workspace \
   --platform studio \
   --platform-dir studio=.studio
 ```
-
-## 验证，而不是感觉
-
-大多数工作空间生成器停在「文件夹已经建好」。这个 Skill 把证据分成五层：
-
-| 层级 | 回答的问题 | 证据 |
-| --- | --- | --- |
-| **结构** | 入口是否存在且可达？ | 检查器 JSON |
-| **运行** | 最短路径是否真的能启动？ | 命令、退出码、日志 |
-| **组件** | 单元行为是否符合预期？ | 测试输出 |
-| **集成** | 跨仓链路是否真的走通？ | 端到端观察 |
-| **冷上下文** | 新 Agent 只靠文件能否复现？ | 复跑记录 |
-
-没有执行的层级保持 `UNRUN`。结构 `PASS` 不能抵消运行 `FAIL`，「应该能跑」不算证据。
-
-最终报告会把区别写清楚：
-
-```text
-结构检查：      PASS
-运行校准：      UNRUN（当前环境没有凭证）
-组件测试：      PASS（12/12）
-集成验证：      UNRUN
-冷上下文复现：  UNRUN
-剩余风险：      API 启动命令尚未验证
-```
-
-## 与其他方案的区别
-
-- **验证是一等产出。** 每个结论最终落到 `PASS`、`FAIL` 或 `UNRUN`，并附上命令和观察结果。
-- **检查器真正只读。** 不写盘、不执行进程、不枚举目录、不联网，单元测试会守住这条边界。
-- **默认增量建设。** 从一个代表性行为开始，一次补一项能力，不适用的层直接跳过。
-- **平台无关。** 内置 Claude Code 与 Codex；其他平台目录可在检查时声明。
-- **知识是路由，不是倾倒。** 索引登记资产，路由指向责任文件，日志记录变化；同一事实不会出现在三处。
-- **不引入新运行时。** 整个 Skill 是 Markdown 加一个 Python 3.9+ 标准库脚本。
-
-## 兼容性
-
-| 平台 | 项目级 skills 目录 | 支持方式 |
-| --- | --- | --- |
-| Claude Code | `.claude/skills` | 内置（`--platform claude`） |
-| Codex | `.agents/skills` | 内置（`--platform codex`） |
-| 其他 Agent Skills 平台 | 平台自己的目录 | 用 `--platform-dir 名称=相对目录` 声明 |
-
-产出是纯 `SKILL.md` + references + assets，不依赖特定模型、IDE 或 SDK。
-
-## 仓库结构
-
-```text
-.
-├── SKILL.md                 # Skill 本体
-├── README.md                # 英文（默认）
-├── README.zh-CN.md          # 简体中文
-├── LICENSE                  # MIT
-├── assets/                  # 工作空间与仓库文档模板
-├── references/              # 蓝图、验证规范、设计说明
-├── scripts/
-│   └── check_workspace.py   # 只读结构检查器
-├── evals/                   # 三个 Agent 工作流场景
-└── tests/                   # 42 项单元测试
-```
-
-## FAQ
-
-**会新建仓库或搬走我的代码吗？**
-不会。它在你指定的目录内工作，保留已有文件、分支和 checkout，只创建源码指针，不复制代码。
-
-**会自动运行服务和测试吗？**
-只在你授权的范围内运行。结构检查器严格只读；运行与集成验证是单独的、需要授权的动作。
-
-**需要 API Key 或外部服务吗？**
-不需要。Skill 和检查器默认完全离线。
-
-**能用于已有工作空间吗？**
-可以。先读取现有约定，再只补已确认的缺口。布局不同不代表获得迁移授权。
-
-**Skill 本身是英文的吗？**
-README 提供中英文双语。当前 `SKILL.md`、模板和参考文档为简体中文；欢迎贡献英文版本。
-
-## 测试
-
-```bash
-cd agent-workspace
-python3 -m unittest discover -s tests
-```
-
-测试覆盖结构检查、链接可移动性、路径穿越拒绝、只读保证、自定义平台声明和 CLI 退出码。
-
-## 贡献
-
-欢迎 Issue 和 PR，尤其是：
-
-- `SKILL.md` 与模板的英文翻译
-- 新平台路径示例
-- 真实工作空间案例
-- 不破坏只读边界的新检查场景
-
-请保持改动小、附带测试，并说明你实际运行了什么。
 
 ## License
 
